@@ -13,7 +13,9 @@ export type TunnelExtractResult = {
 }
 
 export function parseTunnelIdSource(baseUrl: string): (req: IncomingMessage) => TunnelExtractResult {
-  if (!baseUrl) throw new Error('urlTemplate is not configured')
+  if (!baseUrl) {
+    throw new Error('urlTemplate is not configured')
+  }
 
   const placeholder = sha256(crypto.randomUUID())
 
@@ -27,9 +29,15 @@ export function parseTunnelIdSource(baseUrl: string): (req: IncomingMessage) => 
   const isSubdomain = parsed.hostname.includes(placeholder)
   const parts = (isSubdomain ? parsed.hostname : parsed.pathname).split(placeholder)
 
-  if (parts.length < 2) throw new Error(`urlTemplate does not contain an {{id}} placeholder: "${baseUrl}"`)
-  if (parts.length > 2) throw new Error(`urlTemplate contains multiple {{id}} occurrences: "${baseUrl}"`)
-  if (!isSubdomain && !parsed.pathname.endsWith('/')) throw new Error(`urlTemplate must end with '/' when {{id}} is in the path: "${baseUrl}"`)
+  if (parts.length < 2) {
+    throw new Error(`urlTemplate does not contain an {{id}} placeholder: "${baseUrl}"`)
+  }
+  if (parts.length > 2) {
+    throw new Error(`urlTemplate contains multiple {{id}} occurrences: "${baseUrl}"`)
+  }
+  if (!isSubdomain && !parsed.pathname.endsWith('/')) {
+    throw new Error(`urlTemplate must end with '/' when {{id}} is in the path: "${baseUrl}"`)
+  }
 
   const source: TunnelIdSource = {
     isSubdomain,

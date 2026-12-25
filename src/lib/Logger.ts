@@ -31,7 +31,9 @@ export class Logger {
     const msg = args.map(a => typeof a === 'object' ? JSON.stringify(a) : String(a)).join(' ')
     const line = `${ts} [${level.toUpperCase()}]${label} ${msg}\n`
     this.#stream?.write(line)
-    if (this.#stdout) process.stdout.write(line)
+    if (this.#stdout) {
+      process.stdout.write(line)
+    }
   }
 
   debug(...args: unknown[]): void {

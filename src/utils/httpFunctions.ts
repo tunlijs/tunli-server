@@ -23,7 +23,9 @@ const parseHost = (host: string) => new URL(`http://${host}`)
  * (no protocol, port or path). Returns undefined for invalid input.
  */
 export const normalizeTargetHost = (val: unknown): string | undefined => {
-  if (typeof val !== 'string' || !val.trim()) return undefined
+  if (typeof val !== 'string' || !val.trim()) {
+    return undefined
+  }
   try {
     const raw = val.trim()
     return new URL(raw.includes('://') ? raw : `http://${raw}`).hostname.toLowerCase() || undefined
@@ -68,7 +70,9 @@ export const rewriteAccessControlAllowOrigin = (headers: IncomingHttpHeaders, ho
 
 export const extractProtocolFromRequest = (req: IncomingMessage) => {
   let proto = req.headers['x-forwarded-proto']
-  if (Array.isArray(proto)) proto = proto[0]
+  if (Array.isArray(proto)) {
+    proto = proto[0]
+  }
   return proto?.split(',')[0]?.trim() ?? 'http'
 }
 

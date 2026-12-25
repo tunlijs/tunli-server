@@ -19,7 +19,9 @@ export const createScopedInstance = () => {
 
 export const scoped = (req: IncomingMessage): ScopedInstances => {
   const scopedInstance = stack.get(req)
-  if (scopedInstance) return scopedInstance
+  if (scopedInstance) {
+    return scopedInstance
+  }
 
   const tmp = createScopedInstance() as ScopedInstances
   stack.set(req, tmp)

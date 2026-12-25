@@ -85,7 +85,9 @@ switch (command) {
 
     const fetchOrExit = async (): Promise<Extract<DaemonResponse, { type: 'stats' }>> => {
       const res = await fetchStats()
-      if (res?.type === 'stats') return res
+      if (res?.type === 'stats') {
+        return res
+      }
       console.error(res === null
         ? 'The running daemon does not support stats. Run `tunli-server restart` to update it.'
         : `Unexpected response from daemon${res.type === 'error' ? `: ${res.message}` : ''}`)
@@ -108,7 +110,9 @@ switch (command) {
       if (previous && requests !== undefined && requests >= previous.requests) {
         liveRate = (requests - previous.requests) / ((at - previous.at) / 1000)
       }
-      if (requests !== undefined) previous = {at, requests}
+      if (requests !== undefined) {
+        previous = {at, requests}
+      }
 
       if (json) {
         console.log(JSON.stringify(res))
@@ -151,7 +155,9 @@ switch (command) {
       } catch {
         return // file removed (e.g. rotation) — wait until it reappears
       }
-      if (size < pos) pos = 0 // truncated
+      if (size < pos) {
+        pos = 0
+      } // truncated
       if (size === pos) return
       reading = true
       createReadStream(logFile, {encoding: 'utf8', start: pos, end: size - 1})

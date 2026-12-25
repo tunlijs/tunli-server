@@ -8,7 +8,9 @@ let nextId = 1
  * Resolves with null if the child has no IPC channel, exits, or doesn't answer in time.
  */
 export const requestChildStats = (child: ChildProcess | null, timeoutMs = 1000): Promise<ProcessStats | null> => {
-  if (!child?.connected || !child.send) return Promise.resolve(null)
+  if (!child?.connected || !child.send) {
+    return Promise.resolve(null)
+  }
   const id = nextId++
 
   return new Promise((resolve) => {
@@ -19,7 +21,9 @@ export const requestChildStats = (child: ChildProcess | null, timeoutMs = 1000):
       resolve(stats)
     }
     const onMessage = (msg: unknown) => {
-      if (isStatsResponse(msg, id)) finish(msg.stats)
+      if (isStatsResponse(msg, id)) {
+        finish(msg.stats)
+      }
     }
     const onExit = () => finish(null)
     const timer = setTimeout(() => finish(null), timeoutMs)
@@ -29,7 +33,9 @@ export const requestChildStats = (child: ChildProcess | null, timeoutMs = 1000):
     const request: StatsRequestMessage = {type: 'stats', id}
     try {
       child.send(request, (err) => {
-        if (err) finish(null)
+        if (err) {
+          finish(null)
+        }
       })
     } catch {
       finish(null)

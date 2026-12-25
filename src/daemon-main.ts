@@ -9,7 +9,9 @@ import {config} from '#lib/Config'
 
 mkdirSync(TUNLI_DIR, {recursive: true})
 loadAndAssertConfig(join(dirname(fileURLToPath(import.meta.url)), '../conf.d'))
-if (config.log.file) mkdirSync(dirname(config.log.file), {recursive: true})
+if (config.log.file) {
+  mkdirSync(dirname(config.log.file), {recursive: true})
+}
 
 const logger = new Logger(config.log.file ?? null, {
   minLevel: 'debug',

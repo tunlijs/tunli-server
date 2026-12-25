@@ -39,7 +39,9 @@ export const validateConfig = (config: unknown): string[] => {
   }
 
   // servers
-  if (c.server !== false) checkServerConfig('server', c.server)
+  if (c.server !== false) {
+    checkServerConfig('server', c.server)
+  }
   checkServerConfig('apiServer', c.apiServer)
   checkServerConfig('socketServer', c.socketServer)
   if (typeof c.socketServer === 'object' && c.socketServer !== null) {

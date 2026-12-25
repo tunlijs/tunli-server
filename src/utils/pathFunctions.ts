@@ -6,7 +6,11 @@ import {isAbsolute, join, resolve} from 'path'
  * directory and resolves relative paths against baseDir (the config directory).
  */
 export const resolveConfigPath = (path: string, baseDir: string): string => {
-  if (path === '~') return homedir()
-  if (path.startsWith('~/')) return join(homedir(), path.slice(2))
+  if (path === '~') {
+    return homedir()
+  }
+  if (path.startsWith('~/')) {
+    return join(homedir(), path.slice(2))
+  }
   return isAbsolute(path) ? path : resolve(baseDir, path)
 }

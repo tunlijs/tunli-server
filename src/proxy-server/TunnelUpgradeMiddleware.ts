@@ -29,7 +29,9 @@ export const createTunnelUpgradeMiddleware = (tunnelIdSource: TunnelIdExtractor,
           {...req.headers, 'x-tunnel-id': tunnelId, 'x-tunnel-url': tunnelPath} as Record<string, string | string[]>
         )
       )
-      if (head?.length) proxySocket.write(new Uint8Array(head))
+      if (head?.length) {
+        proxySocket.write(new Uint8Array(head))
+      }
       socket.pipe(proxySocket)
       proxySocket.pipe(socket)
     })

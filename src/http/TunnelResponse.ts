@@ -56,7 +56,9 @@ export class TunnelResponse extends Duplex {
 
     const onResponsePipeEnd = (responseId: string, data?: Buffer) => {
       if (this.#responseId !== responseId) return
-      if (data) this.push(data)
+      if (data) {
+        this.push(data)
+      }
       this.#complete = true
       cleanup()
       this.push(null)

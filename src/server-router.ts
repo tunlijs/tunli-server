@@ -5,8 +5,12 @@ import {config} from '#lib/Config'
 import {serverLogger} from '#bootstrap'
 
 const getTarget = (host: string): { host: string; port: number } => {
-  if (host.startsWith('api.')) return config.apiServer
-  if (host.startsWith('relay.')) return config.socketServer
+  if (host.startsWith('api.')) {
+    return config.apiServer
+  }
+  if (host.startsWith('relay.')) {
+    return config.socketServer
+  }
   return config.proxyServer
 }
 
@@ -42,7 +46,9 @@ server.on('upgrade', (req, socket, head) => {
       .map(([k, v]) => `${k}: ${Array.isArray(v) ? v.join(', ') : v}`)
       .join('\r\n')
     conn.write(`${req.method} ${req.url} HTTP/${req.httpVersion}\r\n${headers}\r\n\r\n`)
-    if (head.length > 0) conn.write(head)
+    if (head.length > 0) {
+      conn.write(head)
+    }
     conn.pipe(socket)
     socket.pipe(conn)
   })
@@ -50,7 +56,9 @@ server.on('upgrade', (req, socket, head) => {
   socket.on('error', () => conn.destroy())
 })
 
-if (!config.server) process.exit(0)
+if (!config.server) {
+  process.exit(0)
+}
 
 const {port, host} = config.server
 

@@ -9,7 +9,9 @@ export class RoundRobinStrategy implements PickStrategy {
   #index = 0
 
   pick(sockets: Socket[]): Socket | null {
-    if (sockets.length === 0) return null
+    if (sockets.length === 0) {
+      return null
+    }
     const socket = sockets[this.#index % sockets.length]!
     this.#index++
     return socket
@@ -30,7 +32,9 @@ class SocketPool {
 
   remove(socket: Socket): void {
     const i = this.#sockets.indexOf(socket)
-    if (i !== -1) this.#sockets.splice(i, 1)
+    if (i !== -1) {
+      this.#sockets.splice(i, 1)
+    }
   }
 
   pick(): Socket | null {
@@ -99,8 +103,12 @@ class TunnelSocketRegistry {
   }
 
   setTargetHost(tunnelId: string, targetHost: string | undefined): void {
-    if (targetHost) this.#targetHosts.set(tunnelId, targetHost)
-    else this.#targetHosts.delete(tunnelId)
+    if (targetHost) {
+      this.#targetHosts.set(tunnelId, targetHost)
+    }
+    else {
+      this.#targetHosts.delete(tunnelId)
+    }
   }
 
   getTargetHost(tunnelId: string): string | undefined {

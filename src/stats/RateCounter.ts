@@ -27,7 +27,9 @@ export class RateCounter {
     const oldest = Math.floor(this.#now() / 1000) - this.#buckets.length + 1
     let sum = 0
     for (let i = 0; i < this.#buckets.length; i++) {
-      if (this.#seconds[i]! >= oldest) sum += this.#buckets[i]!
+      if (this.#seconds[i]! >= oldest) {
+        sum += this.#buckets[i]!
+      }
     }
     return sum
   }

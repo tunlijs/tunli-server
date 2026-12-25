@@ -31,8 +31,12 @@ export const renewSubdomainController = (storageInterface: TokenStorage): Reques
   }
 
   await registerSubdomain(storageInterface, subdomain, scoped(req).authToken)
-  if (targetHash) await linkSubdomainToTargetHash(storageInterface, scoped(req).authToken, targetHash, subdomain)
-  if (profileHash) await linkSubdomainToProfileHash(storageInterface, scoped(req).authToken, profileHash, subdomain)
+  if (targetHash) {
+    await linkSubdomainToTargetHash(storageInterface, scoped(req).authToken, targetHash, subdomain)
+  }
+  if (profileHash) {
+    await linkSubdomainToProfileHash(storageInterface, scoped(req).authToken, profileHash, subdomain)
+  }
 
   inc('subdomainsRenewed')
   return res.json({success: true})
@@ -45,20 +49,28 @@ export const createSubdomainController = (config: ProxyServerConfig, storageInte
   const subdomain = await (async (): Promise<string> => {
     if (profileHash) {
       const subdomain = await getSubdomainByProfileHash(storageInterface, scoped(req).authToken, profileHash)
-      if (subdomain) return subdomain
+      if (subdomain) {
+        return subdomain
+      }
     }
 
     if (targetHash) {
       const subdomain = await getSubdomainByTargetHash(storageInterface, scoped(req).authToken, targetHash)
-      if (subdomain) return subdomain
+      if (subdomain) {
+        return subdomain
+      }
     }
 
     return generateTunnelId()
   })();
 
   await registerSubdomain(storageInterface, subdomain, scoped(req).authToken)
-  if (targetHash) await linkSubdomainToTargetHash(storageInterface, scoped(req).authToken, targetHash, subdomain)
-  if (profileHash) await linkSubdomainToProfileHash(storageInterface, scoped(req).authToken, profileHash, subdomain)
+  if (targetHash) {
+    await linkSubdomainToTargetHash(storageInterface, scoped(req).authToken, targetHash, subdomain)
+  }
+  if (profileHash) {
+    await linkSubdomainToProfileHash(storageInterface, scoped(req).authToken, profileHash, subdomain)
+  }
 
   inc('subdomainsCreated')
   res.json({

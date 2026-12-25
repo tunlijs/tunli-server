@@ -62,10 +62,14 @@ export const createTunnelUpgradeMiddleware = (): UpgradeHandler => {
 
     inc('websocketsTotal')
     inc('websocketsOpen')
-    if (head?.length) inc('bytesIn', head.length)
+    if (head?.length) {
+      inc('bytesIn', head.length)
+    }
     socket.on('data', (chunk: Buffer) => inc('bytesIn', chunk.length))
 
-    if (head?.length) tunnelRequest.write(head)
+    if (head?.length) {
+      tunnelRequest.write(head)
+    }
     socket.pipe(tunnelRequest)
 
     const onRequestError = () => {

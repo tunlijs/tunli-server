@@ -117,7 +117,9 @@ export class Redis {
   }
 
   on(eventName: RedisEventName, listener: (...args: unknown[]) => void): this {
-    if (eventName === 'error') this.#eventEmitter.off('error', defaultOnErrorEvent)
+    if (eventName === 'error') {
+      this.#eventEmitter.off('error', defaultOnErrorEvent)
+    }
     this.#eventEmitter.on(eventName, listener)
     return this
   }
