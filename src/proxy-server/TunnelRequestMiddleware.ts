@@ -18,9 +18,22 @@ export const createTunnelRequestMiddleware: TunnelRequestMiddleware = (config) =
     },
   }, (forwardRes) => {
     res.writeHead(forwardRes.statusCode!, forwardRes.statusMessage, forwardRes.headers)
+    forwardRes.on('error', () => res.destroy())
     forwardRes.pipe(res)
   })
 
-  forwardReq.on('error', () => res.status(502).end('Tunnel unavailable'))
+  forwardReq.on('error', () => {
+    if (res.headersSent) {
+      res.destroy()
+    }
+    else {
+      res.status(502).end('Tunnel unavailable')
+    }
+  })
+  res.once('close', () => {
+    if (!res.writableFinished) {
+      forwardReq.destroy()
+    }
+  })
   req.pipe(forwardReq)
 }

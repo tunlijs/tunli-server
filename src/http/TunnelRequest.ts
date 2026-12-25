@@ -17,6 +17,10 @@ class TunnelRequest extends Writable {
     this.#res = new TunnelResponse({socket, responseId: requestId})
   }
 
+  get id(): string {
+    return this.#requestId
+  }
+
   get res(): TunnelResponse {
     return this.#res
   }

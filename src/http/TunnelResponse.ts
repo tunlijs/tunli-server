@@ -5,6 +5,12 @@ export class TunnelResponse extends Duplex {
 
   readonly #socket: Socket
   readonly #responseId: string
+  #complete = false
+
+  /** True once the client has sent the whole response, even if it is still being delivered. */
+  get complete(): boolean {
+    return this.#complete
+  }
 
   constructor({socket, responseId}: {socket: Socket, responseId: string}) {
     super()
@@ -51,6 +57,7 @@ export class TunnelResponse extends Duplex {
     const onResponsePipeEnd = (responseId: string, data?: Buffer) => {
       if (this.#responseId !== responseId) return
       if (data) this.push(data)
+      this.#complete = true
       cleanup()
       this.push(null)
     }
@@ -94,6 +101,7 @@ export class TunnelResponse extends Duplex {
       return
     }
     this.#socket.emit('response-pipe-error', this.#responseId, error.message)
-    this.#socket.conn.once('drain', () => callback())
+    // hand the error on, otherwise nobody learns that the response is incomplete
+    callback(error)
   }
 }

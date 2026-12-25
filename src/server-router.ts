@@ -17,11 +17,21 @@ const server = createServer((req, res) => {
     {host: target.host, port: target.port, path: req.url, method: req.method, headers: req.headers},
     (proxyRes) => {
       res.writeHead(proxyRes.statusCode!, proxyRes.headers)
+      proxyRes.on('error', () => res.destroy())
       proxyRes.pipe(res)
     }
   )
 
-  proxy.on('error', () => { res.writeHead(502); res.end() })
+  proxy.on('error', () => {
+    if (res.headersSent) { res.destroy(); return }
+    res.writeHead(502)
+    res.end()
+  })
+  res.once('close', () => {
+    if (!res.writableFinished) {
+      proxy.destroy()
+    }
+  })
   req.pipe(proxy)
 })
 

@@ -70,6 +70,21 @@ router.all('/_internal/forward', (req, res) => {
   res.once('close', () => dec('requestsInFlight'))
   req.on('data', (chunk: Buffer) => inc('bytesIn', chunk.length))
 
+  // an 'error' event nobody listens to would take down the whole process
+  tunnelRequest.on('error', () => {})
+  tunnelResponse.on('error', () => {
+    inc('tunnelErrors')
+    failed = true
+    if (res.headersSent) {
+      res.destroy()
+    }
+    else {
+      res.status(502).end('Request error')
+    }
+  })
+  // set when what the visitor gets is not the response of the local app
+  let failed = false
+
   req.pipe(tunnelRequest)
 
   const onReqError = (e: Error) => tunnelRequest.destroy(e)
@@ -84,6 +99,7 @@ router.all('/_internal/forward', (req, res) => {
     tunnelResponse.off('response', onResponse)
     tunnelResponse.destroy()
     inc('tunnelErrors')
+    failed = true
     res.status(502).end('Request error')
   }
   const onResponse = ({statusCode, statusMessage, headers}: TunnelResponseMeta) => {
@@ -107,11 +123,30 @@ router.all('/_internal/forward', (req, res) => {
   tunnelResponse.pipe(res)
 
   const onSocketError = () => {
+    // the whole response is already here, the client leaving does not affect its delivery
+    if (tunnelResponse.complete) return
     res.off('close', onResClose)
     inc('tunnelErrors')
-    if (!res.writableEnded) res.status(500).end('Tunnel disconnected')
+    if (res.writableEnded) return
+    // cut the connection once headers are out, so a partial download does not look complete
+    if (res.headersSent) {
+      res.destroy()
+    }
+    else {
+      res.status(500).end('Tunnel disconnected')
+    }
   }
-  const onResClose = () => tunnelSocket.off('disconnect', onSocketError)
+  const onResClose = () => {
+    tunnelSocket.off('disconnect', onSocketError)
+    const delivered = !failed && res.writableFinished
+    // tells the client whether its response arrived, or that it can stop sending it
+    if (tunnelSocket.connected) {
+      tunnelSocket.emit('response-closed', tunnelRequest.id, delivered)
+    }
+    if (!delivered) {
+      tunnelResponse.destroy()
+    }
+  }
 
   tunnelSocket.once('disconnect', onSocketError)
   res.once('close', onResClose)

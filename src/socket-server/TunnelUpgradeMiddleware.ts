@@ -56,6 +56,9 @@ export const createTunnelUpgradeMiddleware = (): UpgradeHandler => {
       path: req.headers['x-tunnel-url'] as string ?? '/',
     })
     const tunnelResponse = tunnelRequest.res
+    // an 'error' event nobody listens to would take down the whole process
+    tunnelRequest.on('error', () => socket.destroy())
+    tunnelResponse.on('error', () => socket.destroy())
 
     inc('websocketsTotal')
     inc('websocketsOpen')
@@ -91,6 +94,10 @@ export const createTunnelUpgradeMiddleware = (): UpgradeHandler => {
       dec('websocketsOpen')
       tunnelSocket.off('disconnect', onDisconnect)
       tunnelResponse.destroy()
+      // a hard abort sends no end, the client would keep its local connection open
+      if (!tunnelRequest.writableEnded) {
+        tunnelRequest.end()
+      }
     }
 
     tunnelSocket.once('disconnect', onDisconnect)

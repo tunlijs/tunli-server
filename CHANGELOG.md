@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.6.0] - unreleased
+
+### Added
+- The client is told whether a response was handed on completely or was aborted (`response-closed`). This is not an end-to-end receipt from the visitor. `tunli serve --once` uses this.
+
+### Fixed
+- A tunnel disconnecting after it had sent a whole response no longer cuts off the delivery to a slow visitor
+- A tunnel disconnecting in the middle of a response closes the connection instead of appending `Tunnel disconnected` to the body
+- A visitor aborting a request is passed on to the tunnel client
+- A local app failing in the middle of a response now ends the request right away instead of leaving the visitor waiting
+
+---
+
 ## [0.5.0] - 2026-10-01
 
 ### Added
