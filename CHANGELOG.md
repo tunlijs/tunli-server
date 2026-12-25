@@ -1,6 +1,6 @@
 # Changelog
 
-## [0.6.0] - unreleased
+## [0.6.0] - 2026-12-26
 
 ### Added
 - The client is told whether a response was handed on completely or was aborted (`response-closed`). This is not an end-to-end receipt from the visitor. `tunli serve --once` uses this.
