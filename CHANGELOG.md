@@ -6,6 +6,7 @@
 - The client is told whether a response was handed on completely or was aborted (`response-closed`). This is not an end-to-end receipt from the visitor. `tunli serve --once` uses this.
 
 ### Fixed
+- `POST /api/v2/renew-proxy/:subdomain` now requires authentication
 - A tunnel disconnecting after it had sent a whole response no longer cuts off the delivery to a slow visitor
 - A tunnel disconnecting in the middle of a response closes the connection instead of appending `Tunnel disconnected` to the body
 - A visitor aborting a request is passed on to the tunnel client

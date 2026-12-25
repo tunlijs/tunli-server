@@ -19,7 +19,7 @@ export const apiRouter = (config: AppConfig, storageInterface: TokenStorage) => 
   router.get('/api/v2/ip', getIpController())
   router.get('/api/v2/register', userAgentMiddleware(), registerClientController(storageInterface))
   router.get('/api/v2/invite', userAgentMiddleware(), securedMiddleware, inviteClientController(storageInterface))
-  router.post('/api/v2/renew-proxy/:subdomain', userAgentMiddleware(), renewSubdomainController(storageInterface))
+  router.post('/api/v2/renew-proxy/:subdomain', userAgentMiddleware(), securedMiddleware, renewSubdomainController(storageInterface))
   router.post('/api/v2/create-proxy', userAgentMiddleware(), securedMiddleware, createSubdomainController(config.proxyServer, storageInterface))
   router.get('/api/v2/connect-info', userAgentMiddleware(), securedMiddleware, connectInfoController())
 
