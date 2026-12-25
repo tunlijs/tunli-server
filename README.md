@@ -1,6 +1,8 @@
 # tunli-server
 
-The server component of [tunli](https://github.com/tunlijs/tunli-server) — a self-hosted reverse tunnel that exposes local services to the public internet via a unique subdomain.
+The server component of tunli — a self-hosted reverse tunnel that exposes local services to the public internet via a unique subdomain. The command line client is [tunli-client](https://github.com/tunlijs/tunli-client).
+
+**Documentation:** [tunli.app/docs](https://tunli.app/docs/self-hosting-setup) · Hosted service: [tunli.app](https://tunli.app)
 
 Clients connect over a persistent WebSocket connection. Incoming HTTP requests on their subdomain are forwarded through that connection to the local service and back.
 
@@ -9,7 +11,7 @@ Clients connect over a persistent WebSocket connection. Incoming HTTP requests o
 ## How it works
 
 1. A client registers and receives an auth token
-2. The client connects to the relay and claims a subdomain (e.g. `abc123.tunli.app`)
+2. The client connects to the relay and claims a subdomain (e.g. `abc123.yourdomain.com`)
 3. Incoming requests to that subdomain are forwarded to the client over the WebSocket connection
 4. The client forwards them to the local service and sends the response back
 
